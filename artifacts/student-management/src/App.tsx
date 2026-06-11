@@ -14,6 +14,7 @@ import StudentLayout from "./pages/student-layout";
 import StudentPortal from "./pages/student-portal";
 import StudentAttendancePage from "./pages/student-attendance";
 import StudentGradesPage from "./pages/student-grades";
+import Student360Page from "./pages/student-360";
 
 const queryClient = new QueryClient({
   defaultOptions: { queries: { retry: 1, staleTime: 30000 } },
@@ -55,6 +56,7 @@ function AppRoutes() {
         <Route path="/" component={Dashboard} />
         <Route path="/dashboard" component={Dashboard} />
         <Route path="/students" component={StudentsPage} />
+        <Route path="/students/:id/360" component={Student360Page} />
         <Route path="/attendance" component={AttendancePage} />
         <Route path="/grades" component={GradesPage} />
         <Route path="/subjects" component={SubjectsPage} />

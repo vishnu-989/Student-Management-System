@@ -59,6 +59,7 @@ export default function LoginPage() {
                   placeholder="Enter your username"
                   className="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent text-gray-900 placeholder-gray-400 transition"
                   autoFocus
+                  autoComplete="username"
                   disabled={loading}
                 />
               </div>
@@ -73,6 +74,7 @@ export default function LoginPage() {
                     onChange={(e) => setPassword(e.target.value)}
                     placeholder="Enter your password"
                     className="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent text-gray-900 placeholder-gray-400 transition pr-12"
+                    autoComplete="current-password"
                     disabled={loading}
                   />
                   <button
@@ -99,17 +101,18 @@ export default function LoginPage() {
               <div className="space-y-1 text-xs text-gray-600">
                 <div className="flex justify-between">
                   <span className="font-medium">College Head:</span>
-                  <span>admin / admin123</span>
+                  <span className="font-mono">admin</span>
                 </div>
                 <div className="flex justify-between">
                   <span className="font-medium">Teacher:</span>
-                  <span>teacher1 / teacher123</span>
+                  <span className="font-mono">teacher1</span>
                 </div>
                 <div className="flex justify-between">
                   <span className="font-medium">Student:</span>
-                  <span>STU001 / STU001</span>
+                  <span className="font-mono">STU001</span>
                 </div>
               </div>
+              <p className="text-xs text-gray-400 mt-2">Contact your administrator for login credentials.</p>
             </div>
           </div>
         </div>

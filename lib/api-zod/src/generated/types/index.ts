@@ -17,6 +17,8 @@ export * from './attendanceUpdate';
 export * from './attendanceUpdateStatus';
 export * from './authResponse';
 export * from './authResponseRole';
+export * from './changePasswordBody';
+export * from './changePasswordResponse';
 export * from './dashboardSummary';
 export * from './facultyUser';
 export * from './facultyUserInput';

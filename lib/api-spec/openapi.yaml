@@ -59,6 +59,29 @@ paths:
         "200":
           description: Logged out
 
+  /auth/change-password:
+    post:
+      operationId: changePassword
+      tags: [auth]
+      summary: Change current user's password
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ChangePasswordBody"
+      responses:
+        "200":
+          description: Password changed
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ChangePasswordResponse"
+        "400":
+          description: Current password incorrect
+        "401":
+          description: Not authenticated
+
   /auth/me:
     get:
       operationId: getMe
@@ -713,6 +736,24 @@ components:
           type: integer
         isCompleted:
           type: boolean
+
+    ChangePasswordBody:
+      type: object
+      required: [currentPassword, newPassword]
+      properties:
+        currentPassword:
+          type: string
+        newPassword:
+          type: string
+
+    ChangePasswordResponse:
+      type: object
+      required: [success]
+      properties:
+        success:
+          type: boolean
+        message:
+          type: string
 
     AttendanceRecord:
       type: object

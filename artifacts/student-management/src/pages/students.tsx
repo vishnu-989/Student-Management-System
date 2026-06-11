@@ -2,7 +2,8 @@ import { useState } from "react";
 import { useListStudents, useCreateStudent, useUpdateStudent, useDeleteStudent, getListStudentsQueryKey } from "@workspace/api-client-react";
 import { useQueryClient } from "@tanstack/react-query";
 import { Student, StudentInput } from "@workspace/api-client-react";
-import { UserPlus, Search, Pencil, Trash2, X, Check, ChevronDown } from "lucide-react";
+import { UserPlus, Search, Pencil, Trash2, X, Check, ScanEye } from "lucide-react";
+import { useLocation } from "wouter";
 import { toast } from "sonner";
 import { cn } from "../lib/utils";
 
@@ -14,6 +15,7 @@ const emptyForm: StudentForm = {
 
 export default function StudentsPage() {
   const qc = useQueryClient();
+  const [, navigate] = useLocation();
   const { data: students, isLoading } = useListStudents();
   const createMutation = useCreateStudent();
   const updateMutation = useUpdateStudent();
@@ -182,7 +184,7 @@ export default function StudentsPage() {
             <table className="w-full text-sm">
               <thead className="bg-muted/40 border-b border-border">
                 <tr>
-                  {["Name", "Roll No.", "Class", "Section", "Email", "Status", "Actions"].map(h => (
+                  {["Name", "Roll No.", "Class", "Section", "Email", "Status", "Actions"].map((h) => (
                     <th key={h} className="text-left px-4 py-3 text-xs font-semibold text-muted-foreground uppercase tracking-wide whitespace-nowrap">{h}</th>
                   ))}
                 </tr>
@@ -202,6 +204,13 @@ export default function StudentsPage() {
                     </td>
                     <td className="px-4 py-3">
                       <div className="flex items-center gap-1">
+                        <button
+                          onClick={() => navigate(`/students/${s.id}/360`)}
+                          title="360° View"
+                          className="p-1.5 rounded-md text-muted-foreground hover:text-indigo-600 hover:bg-indigo-50 transition-colors"
+                        >
+                          <ScanEye className="w-3.5 h-3.5" />
+                        </button>
                         <button onClick={() => handleEdit(s)} className="p-1.5 rounded-md text-muted-foreground hover:text-primary hover:bg-primary/10 transition-colors">
                           <Pencil className="w-3.5 h-3.5" />
                         </button>
