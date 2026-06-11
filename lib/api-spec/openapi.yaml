@@ -1,22 +1,26 @@
 openapi: 3.1.0
 info:
-  # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: Student Management System API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
-    description: Health operations
+  - name: auth
+  - name: users
+  - name: students
+  - name: subjects
+  - name: attendance
+  - name: grades
+  - name: dashboard
 paths:
   /healthz:
     get:
       operationId: healthCheck
       tags: [health]
       summary: Health check
-      description: Returns server health status
       responses:
         "200":
           description: Healthy
@@ -24,13 +28,891 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /auth/login:
+    post:
+      operationId: login
+      tags: [auth]
+      summary: Login
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LoginInput"
+      responses:
+        "200":
+          description: Logged in
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthResponse"
+        "401":
+          description: Invalid credentials
+
+  /auth/logout:
+    post:
+      operationId: logout
+      tags: [auth]
+      summary: Logout
+      responses:
+        "200":
+          description: Logged out
+
+  /auth/me:
+    get:
+      operationId: getMe
+      tags: [auth]
+      summary: Get current user
+      responses:
+        "200":
+          description: Current user
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthResponse"
+        "401":
+          description: Not authenticated
+
+  /users:
+    get:
+      operationId: listUsers
+      tags: [users]
+      summary: List faculty users
+      responses:
+        "200":
+          description: List of users
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/FacultyUser"
+    post:
+      operationId: createUser
+      tags: [users]
+      summary: Create a faculty user (admin only)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/FacultyUserInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/FacultyUser"
+        "403":
+          description: Forbidden
+
+  /users/{id}:
+    delete:
+      operationId: deleteUser
+      tags: [users]
+      summary: Delete a faculty user (admin only)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+        "403":
+          description: Forbidden
+
+  /students:
+    get:
+      operationId: listStudents
+      tags: [students]
+      summary: List all students
+      responses:
+        "200":
+          description: List of students
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Student"
+    post:
+      operationId: createStudent
+      tags: [students]
+      summary: Create a new student
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/StudentInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Student"
+
+  /students/{id}:
+    get:
+      operationId: getStudent
+      tags: [students]
+      summary: Get student by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Student
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Student"
+        "404":
+          description: Not found
+    patch:
+      operationId: updateStudent
+      tags: [students]
+      summary: Update student
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/StudentUpdate"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Student"
+    delete:
+      operationId: deleteStudent
+      tags: [students]
+      summary: Delete student
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  /subjects:
+    get:
+      operationId: listSubjects
+      tags: [subjects]
+      summary: List all subjects
+      responses:
+        "200":
+          description: List of subjects
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Subject"
+    post:
+      operationId: createSubject
+      tags: [subjects]
+      summary: Create a new subject
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SubjectInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Subject"
+
+  /subjects/{id}:
+    get:
+      operationId: getSubject
+      tags: [subjects]
+      summary: Get subject by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Subject
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Subject"
+    patch:
+      operationId: updateSubject
+      tags: [subjects]
+      summary: Update subject
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SubjectUpdate"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Subject"
+    delete:
+      operationId: deleteSubject
+      tags: [subjects]
+      summary: Delete subject
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  /attendance:
+    get:
+      operationId: listAttendance
+      tags: [attendance]
+      summary: List attendance records
+      parameters:
+        - name: studentId
+          in: query
+          schema:
+            type: integer
+        - name: subjectId
+          in: query
+          schema:
+            type: integer
+        - name: date
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Attendance records
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/AttendanceRecord"
+    post:
+      operationId: markAttendance
+      tags: [attendance]
+      summary: Mark attendance
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AttendanceInput"
+      responses:
+        "201":
+          description: Marked
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AttendanceRecord"
+
+  /attendance/{id}:
+    patch:
+      operationId: updateAttendance
+      tags: [attendance]
+      summary: Update attendance record
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AttendanceUpdate"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AttendanceRecord"
+
+  /attendance/summary/{studentId}:
+    get:
+      operationId: getAttendanceSummary
+      tags: [attendance]
+      summary: Get attendance summary for a student
+      parameters:
+        - name: studentId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Attendance summary
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AttendanceSummary"
+
+  /grades:
+    get:
+      operationId: listGrades
+      tags: [grades]
+      summary: List grades
+      parameters:
+        - name: studentId
+          in: query
+          schema:
+            type: integer
+        - name: subjectId
+          in: query
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Grades
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Grade"
+    post:
+      operationId: createGrade
+      tags: [grades]
+      summary: Add a grade
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/GradeInput"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Grade"
+
+  /grades/{id}:
+    patch:
+      operationId: updateGrade
+      tags: [grades]
+      summary: Update grade
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/GradeUpdate"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Grade"
+    delete:
+      operationId: deleteGrade
+      tags: [grades]
+      summary: Delete grade
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  /dashboard/summary:
+    get:
+      operationId: getDashboardSummary
+      tags: [dashboard]
+      summary: Get dashboard overview stats
+      responses:
+        "200":
+          description: Dashboard summary
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DashboardSummary"
+
+  /dashboard/activity:
+    get:
+      operationId: getRecentActivity
+      tags: [dashboard]
+      summary: Get recent activity feed
+      responses:
+        "200":
+          description: Recent activity
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ActivityItem"
+
+  /dashboard/top-students:
+    get:
+      operationId: getTopStudents
+      tags: [dashboard]
+      summary: Get top performing students
+      responses:
+        "200":
+          description: Top students
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/TopStudent"
+
+  /dashboard/subject-stats:
+    get:
+      operationId: getSubjectStats
+      tags: [dashboard]
+      summary: Get subject performance stats
+      responses:
+        "200":
+          description: Subject stats
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/SubjectStat"
+
 components:
   schemas:
     HealthStatus:
       type: object
+      required: [status]
       properties:
         status:
           type: string
-      required:
-        - status
 
+    LoginInput:
+      type: object
+      required: [username, password]
+      properties:
+        username:
+          type: string
+        password:
+          type: string
+
+    AuthResponse:
+      type: object
+      required: [id, username, name, role]
+      properties:
+        id:
+          type: integer
+        username:
+          type: string
+        name:
+          type: string
+        role:
+          type: string
+          enum: [admin, teacher, student]
+        studentId:
+          type: ["integer", "null"]
+
+    FacultyUser:
+      type: object
+      required: [id, username, name, role, createdAt]
+      properties:
+        id:
+          type: integer
+        username:
+          type: string
+        name:
+          type: string
+        role:
+          type: string
+          enum: [admin, teacher]
+        createdAt:
+          type: string
+
+    FacultyUserInput:
+      type: object
+      required: [username, password, name, role]
+      properties:
+        username:
+          type: string
+        password:
+          type: string
+        name:
+          type: string
+        role:
+          type: string
+          enum: [admin, teacher]
+
+    Student:
+      type: object
+      required: [id, name, rollNumber, class, section, email, phone, status, createdAt]
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        rollNumber:
+          type: string
+        class:
+          type: string
+        section:
+          type: string
+        email:
+          type: string
+        phone:
+          type: string
+        status:
+          type: string
+          enum: [active, inactive]
+        createdAt:
+          type: string
+
+    StudentInput:
+      type: object
+      required: [name, rollNumber, class, section, email, phone]
+      properties:
+        name:
+          type: string
+        rollNumber:
+          type: string
+        class:
+          type: string
+        section:
+          type: string
+        email:
+          type: string
+        phone:
+          type: string
+        status:
+          type: string
+          enum: [active, inactive]
+
+    StudentUpdate:
+      type: object
+      properties:
+        name:
+          type: string
+        rollNumber:
+          type: string
+        class:
+          type: string
+        section:
+          type: string
+        email:
+          type: string
+        phone:
+          type: string
+        status:
+          type: string
+          enum: [active, inactive]
+
+    Subject:
+      type: object
+      required: [id, name, code, teacher, class, maxMarks, isCompleted, createdAt]
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        code:
+          type: string
+        teacher:
+          type: string
+        teacherUserId:
+          type: ["integer", "null"]
+        class:
+          type: string
+        maxMarks:
+          type: integer
+        isCompleted:
+          type: boolean
+        createdAt:
+          type: string
+
+    SubjectInput:
+      type: object
+      required: [name, code, teacher, class]
+      properties:
+        name:
+          type: string
+        code:
+          type: string
+        teacher:
+          type: string
+        teacherUserId:
+          type: ["integer", "null"]
+        class:
+          type: string
+        maxMarks:
+          type: integer
+        isCompleted:
+          type: boolean
+
+    SubjectUpdate:
+      type: object
+      properties:
+        name:
+          type: string
+        code:
+          type: string
+        teacher:
+          type: string
+        teacherUserId:
+          type: ["integer", "null"]
+        class:
+          type: string
+        maxMarks:
+          type: integer
+        isCompleted:
+          type: boolean
+
+    AttendanceRecord:
+      type: object
+      required: [id, studentId, subjectId, date, status, studentName, subjectName]
+      properties:
+        id:
+          type: integer
+        studentId:
+          type: integer
+        subjectId:
+          type: integer
+        date:
+          type: string
+        status:
+          type: string
+          enum: [present, absent, late]
+        studentName:
+          type: string
+        subjectName:
+          type: string
+
+    AttendanceInput:
+      type: object
+      required: [studentId, subjectId, date, status]
+      properties:
+        studentId:
+          type: integer
+        subjectId:
+          type: integer
+        date:
+          type: string
+        status:
+          type: string
+          enum: [present, absent, late]
+
+    AttendanceUpdate:
+      type: object
+      properties:
+        status:
+          type: string
+          enum: [present, absent, late]
+
+    AttendanceSummary:
+      type: object
+      required: [studentId, studentName, totalClasses, present, absent, late, percentage, bySubject]
+      properties:
+        studentId:
+          type: integer
+        studentName:
+          type: string
+        totalClasses:
+          type: integer
+        present:
+          type: integer
+        absent:
+          type: integer
+        late:
+          type: integer
+        percentage:
+          type: number
+        bySubject:
+          type: array
+          items:
+            $ref: "#/components/schemas/SubjectAttendance"
+
+    SubjectAttendance:
+      type: object
+      required: [subjectId, subjectName, total, present, absent, late, percentage]
+      properties:
+        subjectId:
+          type: integer
+        subjectName:
+          type: string
+        total:
+          type: integer
+        present:
+          type: integer
+        absent:
+          type: integer
+        late:
+          type: integer
+        percentage:
+          type: number
+
+    Grade:
+      type: object
+      required: [id, studentId, subjectId, marks, maxMarks, examType, studentName, subjectName, createdAt]
+      properties:
+        id:
+          type: integer
+        studentId:
+          type: integer
+        subjectId:
+          type: integer
+        marks:
+          type: number
+        maxMarks:
+          type: number
+        examType:
+          type: string
+          enum: [midterm, final, assignment, quiz]
+        studentName:
+          type: string
+        subjectName:
+          type: string
+        createdAt:
+          type: string
+
+    GradeInput:
+      type: object
+      required: [studentId, subjectId, marks, maxMarks, examType]
+      properties:
+        studentId:
+          type: integer
+        subjectId:
+          type: integer
+        marks:
+          type: number
+        maxMarks:
+          type: number
+        examType:
+          type: string
+          enum: [midterm, final, assignment, quiz]
+
+    GradeUpdate:
+      type: object
+      properties:
+        marks:
+          type: number
+        maxMarks:
+          type: number
+        examType:
+          type: string
+          enum: [midterm, final, assignment, quiz]
+
+    DashboardSummary:
+      type: object
+      required: [totalStudents, activeStudents, totalSubjects, completedSubjects, averageAttendance, averageGrade, todayAttendance]
+      properties:
+        totalStudents:
+          type: integer
+        activeStudents:
+          type: integer
+        totalSubjects:
+          type: integer
+        completedSubjects:
+          type: integer
+        averageAttendance:
+          type: number
+        averageGrade:
+          type: number
+        todayAttendance:
+          type: integer
+
+    ActivityItem:
+      type: object
+      required: [id, type, message, timestamp]
+      properties:
+        id:
+          type: integer
+        type:
+          type: string
+          enum: [attendance, grade, student, subject]
+        message:
+          type: string
+        timestamp:
+          type: string
+
+    TopStudent:
+      type: object
+      required: [studentId, name, rollNumber, class, averageGrade, attendancePercentage]
+      properties:
+        studentId:
+          type: integer
+        name:
+          type: string
+        rollNumber:
+          type: string
+        class:
+          type: string
+        averageGrade:
+          type: number
+        attendancePercentage:
+          type: number
+
+    SubjectStat:
+      type: object
+      required: [subjectId, subjectName, averageMarks, passCount, failCount, totalStudents, isCompleted]
+      properties:
+        subjectId:
+          type: integer
+        subjectName:
+          type: string
+        averageMarks:
+          type: number
+        passCount:
+          type: integer
+        failCount:
+          type: integer
+        totalStudents:
+          type: integer
+        isCompleted:
+          type: boolean
