@@ -2,7 +2,7 @@ import { ReactNode, useState } from "react";
 import { Link, useLocation } from "wouter";
 import { useAuth } from "../lib/auth";
 import {
-  Home, ClipboardCheck, BarChart3, GraduationCap, LogOut, Menu, KeyRound, X,
+  Home, ClipboardCheck, BarChart3, GraduationCap, LogOut, Menu, KeyRound, X, User,
 } from "lucide-react";
 import { toast } from "sonner";
 import { cn } from "../lib/utils";
@@ -12,6 +12,7 @@ const navItems = [
   { icon: Home, label: "Overview", href: "/my-portal" },
   { icon: ClipboardCheck, label: "Attendance", href: "/my-portal/attendance" },
   { icon: BarChart3, label: "Grades", href: "/my-portal/grades" },
+  { icon: User, label: "My Profile", href: "/my-portal/profile" },
 ];
 
 export default function StudentLayout({ children }: { children: ReactNode }) {

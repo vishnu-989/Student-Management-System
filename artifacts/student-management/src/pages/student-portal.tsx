@@ -3,7 +3,7 @@ import {
   useGetAttendanceSummary, getGetAttendanceSummaryQueryKey,
   useListGrades, getListGradesQueryKey,
 } from "@workspace/api-client-react";
-import { GraduationCap, ClipboardCheck, BarChart3, TrendingUp } from "lucide-react";
+import { GraduationCap, ClipboardCheck, BarChart3, TrendingUp, User } from "lucide-react";
 import { Link } from "wouter";
 import { cn } from "../lib/utils";
 
@@ -77,7 +77,7 @@ export default function StudentPortal() {
         </div>
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         <Link href="/my-portal/attendance">
           <div className="bg-card border border-border rounded-xl p-5 hover:shadow-md transition-shadow cursor-pointer group">
             <div className="flex items-center gap-3 mb-3">
@@ -119,6 +119,20 @@ export default function StudentPortal() {
             ) : (
               <p className="text-sm text-muted-foreground">No grades recorded yet.</p>
             )}
+          </div>
+        </Link>
+
+        <Link href="/my-portal/profile">
+          <div className="bg-card border border-border rounded-xl p-5 hover:shadow-md transition-shadow cursor-pointer group">
+            <div className="flex items-center gap-3 mb-3">
+              <div className="w-10 h-10 bg-violet-100 rounded-lg flex items-center justify-center group-hover:bg-violet-200 transition-colors">
+                <User className="w-5 h-5 text-violet-600" />
+              </div>
+              <h2 className="font-semibold text-foreground">My Profile</h2>
+            </div>
+            <p className="text-sm text-foreground font-medium">{user?.name}</p>
+            <p className="text-xs text-muted-foreground mt-1">Personal info &amp; completed courses</p>
+            <p className="text-xs text-violet-600 mt-3 font-medium">View details →</p>
           </div>
         </Link>
       </div>
