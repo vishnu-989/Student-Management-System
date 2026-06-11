@@ -203,13 +203,13 @@ export default function StudentsPage() {
                       </span>
                     </td>
                     <td className="px-4 py-3">
-                      <div className="flex items-center gap-1">
+                      <div className="flex items-center gap-1.5">
                         <button
                           onClick={() => navigate(`/students/${s.id}/360`)}
-                          title="360° View"
-                          className="p-1.5 rounded-md text-muted-foreground hover:text-indigo-600 hover:bg-indigo-50 transition-colors"
+                          className="flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-medium bg-indigo-50 text-indigo-600 hover:bg-indigo-100 transition-colors"
                         >
                           <ScanEye className="w-3.5 h-3.5" />
+                          360°
                         </button>
                         <button onClick={() => handleEdit(s)} className="p-1.5 rounded-md text-muted-foreground hover:text-primary hover:bg-primary/10 transition-colors">
                           <Pencil className="w-3.5 h-3.5" />
