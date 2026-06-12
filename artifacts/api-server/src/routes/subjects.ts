@@ -3,6 +3,7 @@ import { db } from "@workspace/db";
 import { subjectsTable } from "@workspace/db";
 import { eq } from "drizzle-orm";
 import { CreateSubjectBody, UpdateSubjectBody, UpdateSubjectParams, GetSubjectParams, DeleteSubjectParams } from "@workspace/api-zod";
+import enrollmentsRouter from "./enrollments";
 
 const router = Router();
 
@@ -13,6 +14,8 @@ function toSubject(s: any) {
     createdAt: s.createdAt instanceof Date ? s.createdAt.toISOString() : s.createdAt,
   };
 }
+
+router.use("/:id/enrollments", enrollmentsRouter);
 
 router.get("/", async (_req, res) => {
   const subjects = await db.select().from(subjectsTable).orderBy(subjectsTable.createdAt);

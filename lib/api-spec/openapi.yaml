@@ -324,6 +324,72 @@ paths:
         "204":
           description: Deleted
 
+  /subjects/{id}/enrollments:
+    get:
+      operationId: listSubjectEnrollments
+      tags: [subjects]
+      summary: List students enrolled in a subject
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Enrolled students
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/EnrolledStudent"
+    post:
+      operationId: enrollStudent
+      tags: [subjects]
+      summary: Enroll a student in a subject
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/EnrollStudentInput"
+      responses:
+        "201":
+          description: Enrolled
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/EnrolledStudent"
+        "409":
+          description: Already enrolled
+
+  /subjects/{id}/enrollments/{studentId}:
+    delete:
+      operationId: unenrollStudent
+      tags: [subjects]
+      summary: Remove a student from a subject
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+        - name: studentId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Unenrolled
+
   /attendance:
     get:
       operationId: listAttendance
@@ -736,6 +802,34 @@ components:
           type: integer
         isCompleted:
           type: boolean
+
+    EnrolledStudent:
+      type: object
+      required: [id, studentId, subjectId, enrolledAt, name, rollNumber, class, section]
+      properties:
+        id:
+          type: integer
+        studentId:
+          type: integer
+        subjectId:
+          type: integer
+        enrolledAt:
+          type: string
+        name:
+          type: string
+        rollNumber:
+          type: string
+        class:
+          type: string
+        section:
+          type: string
+
+    EnrollStudentInput:
+      type: object
+      required: [studentId]
+      properties:
+        studentId:
+          type: integer
 
     ChangePasswordBody:
       type: object

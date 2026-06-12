@@ -29,6 +29,8 @@ import type {
   ChangePasswordBody,
   ChangePasswordResponse,
   DashboardSummary,
+  EnrollStudentInput,
+  EnrolledStudent,
   FacultyUser,
   FacultyUserInput,
   Grade,
@@ -1376,6 +1378,227 @@ export const useDeleteSubject = <TError = ErrorType<unknown>,
         TContext
       > => {
       return useMutation(getDeleteSubjectMutationOptions(options));
+    }
+
+export const getListSubjectEnrollmentsUrl = (id: number,) => {
+
+
+
+
+  return `/api/subjects/${id}/enrollments`
+}
+
+/**
+ * @summary List students enrolled in a subject
+ */
+export const listSubjectEnrollments = async (id: number, options?: RequestInit): Promise<EnrolledStudent[]> => {
+
+  return customFetch<EnrolledStudent[]>(getListSubjectEnrollmentsUrl(id),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getListSubjectEnrollmentsQueryKey = (id: number,) => {
+    return [
+    `/api/subjects/${id}/enrollments`
+    ] as const;
+    }
+
+
+export const getListSubjectEnrollmentsQueryOptions = <TData = Awaited<ReturnType<typeof listSubjectEnrollments>>, TError = ErrorType<unknown>>(id: number, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listSubjectEnrollments>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getListSubjectEnrollmentsQueryKey(id);
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof listSubjectEnrollments>>> = ({ signal }) => listSubjectEnrollments(id, { signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, enabled: !!(id), ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listSubjectEnrollments>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type ListSubjectEnrollmentsQueryResult = NonNullable<Awaited<ReturnType<typeof listSubjectEnrollments>>>
+export type ListSubjectEnrollmentsQueryError = ErrorType<unknown>
+
+
+/**
+ * @summary List students enrolled in a subject
+ */
+
+export function useListSubjectEnrollments<TData = Awaited<ReturnType<typeof listSubjectEnrollments>>, TError = ErrorType<unknown>>(
+ id: number, options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof listSubjectEnrollments>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getListSubjectEnrollmentsQueryOptions(id,options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+
+
+
+
+
+
+export const getEnrollStudentUrl = (id: number,) => {
+
+
+
+
+  return `/api/subjects/${id}/enrollments`
+}
+
+/**
+ * @summary Enroll a student in a subject
+ */
+export const enrollStudent = async (id: number,
+    enrollStudentInput: EnrollStudentInput, options?: RequestInit): Promise<EnrolledStudent> => {
+
+  return customFetch<EnrolledStudent>(getEnrollStudentUrl(id),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(
+      enrollStudentInput,)
+  }
+);}
+
+
+
+
+export const getEnrollStudentMutationOptions = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof enrollStudent>>, TError,{id: number;data: BodyType<EnrollStudentInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof enrollStudent>>, TError,{id: number;data: BodyType<EnrollStudentInput>}, TContext> => {
+
+const mutationKey = ['enrollStudent'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof enrollStudent>>, {id: number;data: BodyType<EnrollStudentInput>}> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  enrollStudent(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type EnrollStudentMutationResult = NonNullable<Awaited<ReturnType<typeof enrollStudent>>>
+    export type EnrollStudentMutationBody = BodyType<EnrollStudentInput>
+    export type EnrollStudentMutationError = ErrorType<void>
+
+    /**
+ * @summary Enroll a student in a subject
+ */
+export const useEnrollStudent = <TError = ErrorType<void>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof enrollStudent>>, TError,{id: number;data: BodyType<EnrollStudentInput>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof enrollStudent>>,
+        TError,
+        {id: number;data: BodyType<EnrollStudentInput>},
+        TContext
+      > => {
+      return useMutation(getEnrollStudentMutationOptions(options));
+    }
+
+export const getUnenrollStudentUrl = (id: number,
+    studentId: number,) => {
+
+
+
+
+  return `/api/subjects/${id}/enrollments/${studentId}`
+}
+
+/**
+ * @summary Remove a student from a subject
+ */
+export const unenrollStudent = async (id: number,
+    studentId: number, options?: RequestInit): Promise<void> => {
+
+  return customFetch<void>(getUnenrollStudentUrl(id,studentId),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+);}
+
+
+
+
+export const getUnenrollStudentMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof unenrollStudent>>, TError,{id: number;studentId: number}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof unenrollStudent>>, TError,{id: number;studentId: number}, TContext> => {
+
+const mutationKey = ['unenrollStudent'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof unenrollStudent>>, {id: number;studentId: number}> = (props) => {
+          const {id,studentId} = props ?? {};
+
+          return  unenrollStudent(id,studentId,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type UnenrollStudentMutationResult = NonNullable<Awaited<ReturnType<typeof unenrollStudent>>>
+
+    export type UnenrollStudentMutationError = ErrorType<unknown>
+
+    /**
+ * @summary Remove a student from a subject
+ */
+export const useUnenrollStudent = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof unenrollStudent>>, TError,{id: number;studentId: number}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof unenrollStudent>>,
+        TError,
+        {id: number;studentId: number},
+        TContext
+      > => {
+      return useMutation(getUnenrollStudentMutationOptions(options));
     }
 
 export const getListAttendanceUrl = (params?: ListAttendanceParams,) => {

@@ -1,11 +1,16 @@
 import { useState } from "react";
 import {
   useListSubjects, useCreateSubject, useUpdateSubject, useDeleteSubject,
-  useListUsers, getListSubjectsQueryKey
+  useListUsers, getListSubjectsQueryKey,
+  useListSubjectEnrollments, getListSubjectEnrollmentsQueryKey,
+  useEnrollStudent, useUnenrollStudent,
+  useListStudents, getListStudentsQueryKey,
 } from "@workspace/api-client-react";
 import { useQueryClient } from "@tanstack/react-query";
 import { Subject, SubjectInput } from "@workspace/api-client-react";
-import { BookOpen, Plus, Pencil, Trash2, X, Check } from "lucide-react";
+import {
+  BookOpen, Plus, Pencil, Trash2, X, Check, Users, UserPlus, UserMinus, Loader2,
+} from "lucide-react";
 import { toast } from "sonner";
 import { cn } from "../lib/utils";
 import { useAuth } from "../lib/auth";
@@ -20,6 +25,140 @@ const emptyForm: SubjectForm = {
   class: "", maxMarks: 100, isCompleted: false
 };
 
+function EnrollmentModal({ subject, onClose }: { subject: Subject; onClose: () => void }) {
+  const qc = useQueryClient();
+  const [selectedStudentId, setSelectedStudentId] = useState<string>("");
+
+  const { data: enrolled = [], isLoading: enrolledLoading } = useListSubjectEnrollments(subject.id, {
+    query: { queryKey: getListSubjectEnrollmentsQueryKey(subject.id), enabled: true },
+  });
+
+  const { data: allStudents = [] } = useListStudents({
+    query: { queryKey: getListStudentsQueryKey() },
+  });
+
+  const enrollMutation = useEnrollStudent();
+  const unenrollMutation = useUnenrollStudent();
+
+  const enrolledIds = new Set(enrolled.map(e => e.studentId));
+  const unenrolledStudents = allStudents.filter(s => !enrolledIds.has(s.id));
+
+  const invalidateEnrollments = () =>
+    qc.invalidateQueries({ queryKey: getListSubjectEnrollmentsQueryKey(subject.id) });
+
+  const handleEnroll = async () => {
+    if (!selectedStudentId) return;
+    try {
+      await enrollMutation.mutateAsync({ id: subject.id, data: { studentId: Number(selectedStudentId) } });
+      toast.success("Student enrolled successfully");
+      setSelectedStudentId("");
+      invalidateEnrollments();
+    } catch (err: any) {
+      const msg = err?.response?.status === 409 ? "Student is already enrolled" : "Failed to enroll student";
+      toast.error(msg);
+    }
+  };
+
+  const handleUnenroll = async (studentId: number, name: string) => {
+    try {
+      await unenrollMutation.mutateAsync({ id: subject.id, studentId });
+      toast.success(`${name} removed from subject`);
+      invalidateEnrollments();
+    } catch {
+      toast.error("Failed to remove student");
+    }
+  };
+
+  return (
+    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+      <div className="bg-card rounded-2xl border border-border shadow-xl w-full max-w-lg max-h-[90vh] flex flex-col">
+        <div className="flex items-center justify-between p-5 border-b border-border flex-shrink-0">
+          <div>
+            <h3 className="font-semibold text-foreground text-lg">Enrolled Students</h3>
+            <p className="text-sm text-muted-foreground mt-0.5">
+              {subject.name} · {subject.code}
+            </p>
+          </div>
+          <button onClick={onClose} className="p-1.5 rounded-md text-muted-foreground hover:text-foreground hover:bg-muted transition-colors">
+            <X className="w-5 h-5" />
+          </button>
+        </div>
+
+        <div className="p-5 border-b border-border flex-shrink-0">
+          <label className="block text-sm font-medium text-foreground mb-2 flex items-center gap-2">
+            <UserPlus className="w-4 h-4 text-primary" />
+            Add Student to This Subject
+          </label>
+          <div className="flex gap-2">
+            <select
+              value={selectedStudentId}
+              onChange={e => setSelectedStudentId(e.target.value)}
+              className="flex-1 px-3 py-2 border border-input rounded-lg bg-background text-foreground text-sm focus:outline-none focus:ring-2 focus:ring-ring"
+            >
+              <option value="">-- Select a student --</option>
+              {unenrolledStudents.map(s => (
+                <option key={s.id} value={s.id}>
+                  {s.name} ({s.rollNumber})
+                </option>
+              ))}
+            </select>
+            <button
+              onClick={handleEnroll}
+              disabled={!selectedStudentId || enrollMutation.isPending}
+              className="flex items-center gap-2 px-4 py-2 bg-primary text-primary-foreground rounded-lg text-sm font-medium hover:bg-primary/90 disabled:opacity-50 transition-colors whitespace-nowrap"
+            >
+              {enrollMutation.isPending ? <Loader2 className="w-4 h-4 animate-spin" /> : <UserPlus className="w-4 h-4" />}
+              Enroll
+            </button>
+          </div>
+          {unenrolledStudents.length === 0 && (
+            <p className="text-xs text-muted-foreground mt-2">All students are already enrolled in this subject.</p>
+          )}
+        </div>
+
+        <div className="flex-1 overflow-y-auto p-5">
+          {enrolledLoading ? (
+            <div className="flex items-center justify-center py-8 text-muted-foreground gap-2">
+              <Loader2 className="w-4 h-4 animate-spin" /> Loading...
+            </div>
+          ) : enrolled.length === 0 ? (
+            <div className="text-center py-8 text-muted-foreground">
+              <Users className="w-8 h-8 mx-auto mb-2 opacity-30" />
+              <p className="text-sm">No students enrolled yet.</p>
+              <p className="text-xs mt-1">Use the form above to add students.</p>
+            </div>
+          ) : (
+            <div className="space-y-2">
+              <p className="text-xs text-muted-foreground mb-3 font-medium uppercase tracking-wide">
+                {enrolled.length} student{enrolled.length !== 1 ? "s" : ""} enrolled
+              </p>
+              {enrolled.map(e => (
+                <div key={e.id} className="flex items-center justify-between bg-muted/30 rounded-xl px-4 py-3 group">
+                  <div>
+                    <p className="text-sm font-medium text-foreground">{e.name}</p>
+                    <p className="text-xs text-muted-foreground">
+                      {e.rollNumber} · {e.class} – {e.section}
+                    </p>
+                  </div>
+                  <button
+                    onClick={() => handleUnenroll(e.studentId, e.name)}
+                    disabled={unenrollMutation.isPending}
+                    className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-destructive border border-destructive/30 rounded-lg hover:bg-destructive/10 disabled:opacity-50 transition-colors opacity-0 group-hover:opacity-100"
+                    title="Remove from subject"
+                  >
+                    <UserMinus className="w-3.5 h-3.5" />
+                    Remove
+                  </button>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export default function SubjectsPage() {
   const { user } = useAuth();
   const qc = useQueryClient();
@@ -33,6 +172,7 @@ export default function SubjectsPage() {
   const [editId, setEditId] = useState<number | null>(null);
   const [form, setForm] = useState<SubjectForm>(emptyForm);
   const [deleteId, setDeleteId] = useState<number | null>(null);
+  const [enrollSubject, setEnrollSubject] = useState<Subject | null>(null);
 
   const invalidate = () => qc.invalidateQueries({ queryKey: getListSubjectsQueryKey() });
 
@@ -77,24 +217,31 @@ export default function SubjectsPage() {
   };
 
   const teachers = (facultyUsers ?? []).filter(u => u.role === "teacher");
+  const isAdmin = user?.role === "admin";
+
+  const mySubjects = (subjects ?? []).filter(s =>
+    isAdmin || s.teacherUserId === user?.id
+  );
 
   return (
     <div className="space-y-5">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div>
           <h1 className="text-2xl font-bold text-foreground">Subjects</h1>
-          <p className="text-sm text-muted-foreground">{(subjects ?? []).length} subjects</p>
+          <p className="text-sm text-muted-foreground">{mySubjects.length} subject{mySubjects.length !== 1 ? "s" : ""}</p>
         </div>
-        <button
-          onClick={() => { setShowForm(true); setEditId(null); setForm(emptyForm); }}
-          className="flex items-center gap-2 bg-primary text-primary-foreground px-4 py-2 rounded-lg text-sm font-medium hover:bg-primary/90 transition-colors self-start sm:self-auto"
-        >
-          <Plus className="w-4 h-4" />
-          Add Subject
-        </button>
+        {isAdmin && (
+          <button
+            onClick={() => { setShowForm(true); setEditId(null); setForm(emptyForm); }}
+            className="flex items-center gap-2 bg-primary text-primary-foreground px-4 py-2 rounded-lg text-sm font-medium hover:bg-primary/90 transition-colors self-start sm:self-auto"
+          >
+            <Plus className="w-4 h-4" />
+            Add Subject
+          </button>
+        )}
       </div>
 
-      {showForm && (
+      {showForm && isAdmin && (
         <div className="bg-card border border-border rounded-xl p-5 shadow-sm">
           <div className="flex items-center justify-between mb-4">
             <h2 className="font-semibold text-foreground">{editId ? "Edit Subject" : "Add Subject"}</h2>
@@ -167,15 +314,19 @@ export default function SubjectsPage() {
         </div>
       )}
 
+      {enrollSubject && (
+        <EnrollmentModal subject={enrollSubject} onClose={() => setEnrollSubject(null)} />
+      )}
+
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
         {isLoading ? (
           [...Array(3)].map((_, i) => <div key={i} className="bg-card border border-border rounded-xl p-5 h-36 animate-pulse" />)
-        ) : (subjects ?? []).length === 0 ? (
+        ) : mySubjects.length === 0 ? (
           <div className="col-span-3 p-10 text-center text-muted-foreground">
             <BookOpen className="w-10 h-10 mx-auto mb-2 opacity-30" />
-            <p>No subjects yet.</p>
+            <p>No subjects assigned yet.</p>
           </div>
-        ) : (subjects ?? []).map((s) => (
+        ) : mySubjects.map((s) => (
           <div key={s.id} className="bg-card border border-border rounded-xl p-5 hover:shadow-md transition-shadow">
             <div className="flex items-start justify-between mb-3">
               <div className="flex-1 min-w-0">
@@ -183,12 +334,16 @@ export default function SubjectsPage() {
                 <span className="text-xs font-mono text-muted-foreground">{s.code}</span>
               </div>
               <div className="flex gap-1 ml-2 flex-shrink-0">
-                <button onClick={() => handleEdit(s)} className="p-1.5 rounded-md text-muted-foreground hover:text-primary hover:bg-primary/10 transition-colors">
-                  <Pencil className="w-3.5 h-3.5" />
-                </button>
-                <button onClick={() => setDeleteId(s.id)} className="p-1.5 rounded-md text-muted-foreground hover:text-destructive hover:bg-destructive/10 transition-colors">
-                  <Trash2 className="w-3.5 h-3.5" />
-                </button>
+                {isAdmin && (
+                  <>
+                    <button onClick={() => handleEdit(s)} className="p-1.5 rounded-md text-muted-foreground hover:text-primary hover:bg-primary/10 transition-colors" title="Edit">
+                      <Pencil className="w-3.5 h-3.5" />
+                    </button>
+                    <button onClick={() => setDeleteId(s.id)} className="p-1.5 rounded-md text-muted-foreground hover:text-destructive hover:bg-destructive/10 transition-colors" title="Delete">
+                      <Trash2 className="w-3.5 h-3.5" />
+                    </button>
+                  </>
+                )}
               </div>
             </div>
             <div className="space-y-1.5 text-sm">
@@ -205,10 +360,17 @@ export default function SubjectsPage() {
                 <span>{s.maxMarks}</span>
               </div>
             </div>
-            <div className="mt-3 pt-3 border-t border-border">
+            <div className="mt-3 pt-3 border-t border-border flex items-center justify-between">
               <span className={cn("px-2 py-0.5 rounded-full text-xs font-medium", s.isCompleted ? "bg-emerald-100 text-emerald-700" : "bg-blue-100 text-blue-700")}>
                 {s.isCompleted ? "Completed" : "Ongoing"}
               </span>
+              <button
+                onClick={() => setEnrollSubject(s)}
+                className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium bg-violet-50 text-violet-700 border border-violet-200 rounded-lg hover:bg-violet-100 transition-colors"
+              >
+                <Users className="w-3.5 h-3.5" />
+                Students
+              </button>
             </div>
           </div>
         ))}

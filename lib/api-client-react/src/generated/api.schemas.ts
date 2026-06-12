@@ -154,6 +154,21 @@ export interface SubjectUpdate {
   isCompleted?: boolean;
 }
 
+export interface EnrolledStudent {
+  id: number;
+  studentId: number;
+  subjectId: number;
+  enrolledAt: string;
+  name: string;
+  rollNumber: string;
+  class: string;
+  section: string;
+}
+
+export interface EnrollStudentInput {
+  studentId: number;
+}
+
 export interface ChangePasswordBody {
   currentPassword: string;
   newPassword: string;

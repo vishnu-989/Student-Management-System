@@ -270,6 +270,47 @@ export const DeleteSubjectParams = zod.object({
 
 
 /**
+ * @summary List students enrolled in a subject
+ */
+export const ListSubjectEnrollmentsParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+export const ListSubjectEnrollmentsResponseItem = zod.object({
+  "id": zod.number(),
+  "studentId": zod.number(),
+  "subjectId": zod.number(),
+  "enrolledAt": zod.string(),
+  "name": zod.string(),
+  "rollNumber": zod.string(),
+  "class": zod.string(),
+  "section": zod.string()
+})
+export const ListSubjectEnrollmentsResponse = zod.array(ListSubjectEnrollmentsResponseItem)
+
+
+/**
+ * @summary Enroll a student in a subject
+ */
+export const EnrollStudentParams = zod.object({
+  "id": zod.coerce.number()
+})
+
+export const EnrollStudentBody = zod.object({
+  "studentId": zod.number()
+})
+
+
+/**
+ * @summary Remove a student from a subject
+ */
+export const UnenrollStudentParams = zod.object({
+  "id": zod.coerce.number(),
+  "studentId": zod.coerce.number()
+})
+
+
+/**
  * @summary List attendance records
  */
 export const ListAttendanceQueryParams = zod.object({
