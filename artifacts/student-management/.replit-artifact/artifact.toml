@@ -1,6 +1,6 @@
 kind = "web"
 previewPath = "/"
-title = "Student Hub"
+title = "Student MAnagement System"
 version = "1.0.0"
 id = "artifacts/student-management"
 router = "path"
